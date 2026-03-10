@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Italian Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --ink:#1a1a2e;
+  --paper:#faf8f3;
+  --cream:#f0ebe0;
+  --terracotta:#c0583a;
+  --gold:#d4a843;
+  --sage:#6b8f71;
+  --shadow:rgba(26,26,46,0.12);
+}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  min-height:100vh;
+  padding:32px 20px;
+  background-image:
+	radial-gradient(ellipse 80% 50% at 20% 10%,rgba(192,88,58,0.06) 0%,transparent 60%),
+	radial-gradient(ellipse 60% 40% at 80% 80%,rgba(107,143,113,0.07) 0%,transparent 60%);
+}
+
+/* ---- HEADER ---- */
+header{
+  text-align:center;
+  margin-bottom:36px;
+}
+header h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,5vw,3.2rem);
+  font-weight:700;
+  letter-spacing:-0.02em;
+  color:var(--ink);
+  line-height:1;
+}
+header h1 span{
+  color:var(--terracotta);
+  font-style:italic;
+}
+.subtitle{
+  font-size:13px;
+  color:#888;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  margin-top:6px;
+}
+
+/* ---- STATS BAR ---- */
+.stats-bar{
+  display:flex;
+  justify-content:center;
+  gap:24px;
+  margin-bottom:28px;
+  flex-wrap:wrap;
+}
+.stat{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  background:white;
+  border:1.5px solid #e8e2d6;
+  border-radius:12px;
+  padding:10px 20px;
+  min-width:80px;
+  box-shadow:0 2px 8px var(--shadow);
+}
+.stat-val{
+  font-family:'Playfair Display',serif;
+  font-size:1.6rem;
+  font-weight:700;
+  color:var(--terracotta);
+  line-height:1;
+}
+.stat-lbl{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:0.1em;
+  color:#999;
+  margin-top:3px;
+}
+
+/* ---- TOOLBAR ---- */
+.toolbar{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:12px;
+  margin-bottom:24px;
+  flex-wrap:wrap;
+}
+.dict-select{
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  padding:9px 16px;
+  border:1.5px solid #ddd8cc;
+  border-radius:8px;
+  background:white;
+  color:var(--ink);
+  cursor:pointer;
+  outline:none;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+  padding-right:30px;
+}
+.auto-speak-wrap{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:white;
+  border:1.5px solid #ddd8cc;
+  border-radius:8px;
+  padding:8px 14px;
+  font-size:13px;
+  cursor:pointer;
+  user-select:none;
+}
+.auto-speak-wrap input{display:none}
+.toggle-track{
+  width:36px;height:20px;
+  background:#ddd;
+  border-radius:20px;
+  position:relative;
+  transition:background .2s;
+  flex-shrink:0;
+}
+.auto-speak-wrap input:checked+.toggle-track{background:var(--sage)}
+.toggle-thumb{
+  position:absolute;
+  top:3px;left:3px;
+  width:14px;height:14px;
+  background:white;
+  border-radius:50%;
+  transition:left .2s;
+  box-shadow:0 1px 3px rgba(0,0,0,.25);
+}
+.auto-speak-wrap input:checked~.toggle-track .toggle-thumb{left:19px}
+
+/* ---- CARD ---- */
+.card-wrapper{
+  perspective:1200px;
+  width:100%;
+  max-width:420px;
+  margin:0 auto 28px;
+}
+.card{
+  width:100%;
+  padding-bottom:52%;
+  position:relative;
+  transform-style:preserve-3d;
+  transition:transform .55s cubic-bezier(.4,0,.2,1);
+  cursor:pointer;
+}
+.card.flip{transform:rotateY(180deg)}
+.card-face{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  border-radius:20px;
+  border:2px solid #e2ddd4;
+  background:white;
+  backface-visibility:hidden;
+  box-shadow:0 8px 32px var(--shadow),0 2px 8px rgba(0,0,0,.05);
+  gap:8px;
+}
+.card-face.back{
+  transform:rotateY(180deg);
+  background:linear-gradient(135deg,#fefefe 0%,var(--cream) 100%);
+}
+.card-label{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:0.15em;
+  color:#bbb;
+}
+.card-word{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.6rem,5vw,2.6rem);
+  font-weight:700;
+  color:var(--ink);
+  text-align:center;
+  padding:0 24px;
+  line-height:1.2;
+}
+.card-hint{
+  font-size:12px;
+  color:#bbb;
+  margin-top:4px;
+}
+
+/* ---- PROGRESS BAR ---- */
+.progress-strip{
+  max-width:420px;
+  margin:0 auto 20px;
+  height:4px;
+  background:#e8e2d6;
+  border-radius:4px;
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--terracotta),var(--gold));
+  border-radius:4px;
+  transition:width .4s;
+}
+
+/* ---- CONTROLS ---- */
+.nav-controls{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-bottom:20px;
+}
+.grade-controls{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:28px;
+}
+
+/* Buttons */
+.btn{
+  font-family:'DM Sans',sans-serif;
+  font-size:13px;
+  font-weight:500;
+  padding:10px 20px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  transition:transform .12s,box-shadow .12s,background .15s;
+  letter-spacing:0.03em;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px var(--shadow)}
+.btn:active{transform:translateY(0)}
+
+.btn-ghost{
+  background:white;
+  border:1.5px solid #e2ddd4;
+  color:var(--ink);
+}
+.btn-primary{
+  background:var(--ink);
+  color:white;
+}
+.btn-again{background:#fdecea;color:#c0392b;border:1.5px solid #f5c6c2}
+.btn-hard{background:#fff3e0;color:#c07a28;border:1.5px solid #f5dcb0}
+.btn-good{background:#e8f5e9;color:#2e7d32;border:1.5px solid #b6d9b9}
+.btn-easy{background:#e3f2fd;color:#1565c0;border:1.5px solid #aecff5}
+
+/* ---- PANELS ---- */
+.panels{
+  max-width:820px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+@media(max-width:600px){.panels{grid-template-columns:1fr}}
+
+.panel{
+  background:white;
+  border:1.5px solid #e8e2d6;
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 2px 10px var(--shadow);
+}
+.panel h3{
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;
+  margin-bottom:14px;
+  color:var(--ink);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.panel h3 .icon{
+  font-size:1.2rem;
+}
+
+/* ---- JSON CREATOR ---- */
+.json-textarea{
+  width:100%;
+  height:120px;
+  font-family:monospace;
+  font-size:12px;
+  padding:10px;
+  border:1.5px solid #e2ddd4;
+  border-radius:8px;
+  resize:vertical;
+  outline:none;
+  background:#faf9f6;
+  color:var(--ink);
+  transition:border-color .2s;
+}
+.json-textarea:focus{border-color:var(--terracotta)}
+.json-textarea::placeholder{color:#c8c0b4}
+
+.dict-name-input{
+  width:100%;
+  font-family:'DM Sans',sans-serif;
+  font-size:13px;
+  padding:8px 12px;
+  border:1.5px solid #e2ddd4;
+  border-radius:8px;
+  outline:none;
+  margin-bottom:10px;
+  background:#faf9f6;
+  color:var(--ink);
+  transition:border-color .2s;
+}
+.dict-name-input:focus{border-color:var(--terracotta)}
+
+.json-format{
+  font-size:11px;
+  color:#aaa;
+  margin-bottom:8px;
+  font-family:monospace;
+  background:#f5f3ee;
+  padding:6px 10px;
+  border-radius:6px;
+}
+.row{display:flex;gap:8px;margin-top:10px}
+.row .btn{flex:1;text-align:center}
+
+/* ---- FILE IMPORT ---- */
+.file-drop{
+  border:2px dashed #ddd8cc;
+  border-radius:10px;
+  padding:20px;
+  text-align:center;
+  cursor:pointer;
+  transition:border-color .2s,background .2s;
+  margin-bottom:10px;
+}
+.file-drop:hover{border-color:var(--terracotta);background:#fdf8f5}
+.file-drop p{font-size:13px;color:#999}
+#upload{display:none}
+
+.merge-opt{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+  margin-bottom:10px;
+  cursor:pointer;
+  color:#666;
+}
+.merge-opt input{accent-color:var(--terracotta)}
+
+/* ---- TOAST ---- */
+.toast{
+  position:fixed;
+  bottom:32px;left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--ink);
+  color:white;
+  padding:12px 24px;
+  border-radius:30px;
+  font-size:13px;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .3s,transform .3s;
+  z-index:999;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Italian <span>Flashcards</span></h1>
+  <p class="subtitle">Spaced repetition · Ukrainian translations</p>
+</header>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat"><span class="stat-val" id="xp">0</span><span class="stat-lbl">XP</span></div>
+  <div class="stat"><span class="stat-val" id="level">1</span><span class="stat-lbl">Рівень</span></div>
+  <div class="stat"><span class="stat-val" id="known">0</span><span class="stat-lbl">Вивчено</span></div>
+  <div class="stat"><span class="stat-val" id="learning">0</span><span class="stat-lbl">Вчиться</span></div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <select class="dict-select" id="dictionarySelect"></select>
+  <label class="auto-speak-wrap">
+	<input type="checkbox" id="autoSpeak" checked>
+	<span class="toggle-track"><span class="toggle-thumb"></span></span>
+	Авто-озвучення
+  </label>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-strip" style="max-width:420px;margin:0 auto 16px">
+  <div class="progress-fill" id="progressFill" style="width:0%"></div>
+</div>
+
+<!-- CARD -->
+<div class="card-wrapper">
+  <div class="card" id="card">
+	<div class="card-face front">
+	  <span class="card-label">Italiano</span>
+	  <div class="card-word" id="front"></div>
+	  <span class="card-hint">натисни щоб перевернути</span>
+	</div>
+	<div class="card-face back">
+	  <span class="card-label">Переклад</span>
+	  <div class="card-word" id="back"></div>
+	</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-controls">
+  <button class="btn btn-ghost" onclick="prevCard()">← Назад</button>
+  <button class="btn btn-ghost" onclick="flipCard()">⟳ Перевернути</button>
+  <button class="btn btn-ghost" onclick="speak()">🔊 Озвучити</button>
+  <button class="btn btn-primary" onclick="nextCard()">Далі →</button>
+</div>
+
+<!-- GRADES -->
+<div class="grade-controls">
+  <button class="btn btn-again" onclick="grade(0)">Знову</button>
+  <button class="btn btn-hard" onclick="grade(1)">Важко</button>
+  <button class="btn btn-good" onclick="grade(2)">Добре</button>
+  <button class="btn btn-easy" onclick="grade(3)">Легко</button>
+</div>
+
+<!-- PANELS -->
+<div class="panels">
+
+  <!-- JSON CREATOR -->
+  <div class="panel">
+	<h3><span class="icon">✏️</span> Створити словник</h3>
+	<input class="dict-name-input" id="newDictName" placeholder="Назва словника (напр. Урок 1)">
+	<div class="json-format">[{"word":"ciao","translation":"привіт"}, ...]</div>
+	<textarea class="json-textarea" id="jsonInput" placeholder='Вставте JSON зі словами або введіть по одному в рядку:
+ciao = привіт
+grazie = дякую'></textarea>
+	<div class="row">
+	  <button class="btn btn-ghost" onclick="previewJson()">Перевірити</button>
+	  <button class="btn btn-primary" onclick="createFromJson()">Створити</button>
+	</div>
+  </div>
+
+  <!-- FILE IMPORT -->
+  <div class="panel">
+	<h3><span class="icon">📂</span> Імпортувати файл</h3>
+	<div class="file-drop" onclick="document.getElementById('upload').click()">
+	  <p>📄 Натисніть або перетягніть JSON файл</p>
+	</div>
+	<input type="file" id="upload" accept=".json">
+	<label class="merge-opt">
+	  <input type="checkbox" id="mergeMode">
+	  Додати до поточного словника
+	</label>
+	<button class="btn btn-primary" style="width:100%" onclick="document.getElementById('upload').click()">Вибрати файл</button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+/* ---------- DATA ---------- */
+let data = JSON.parse(localStorage.getItem("flashcards_v2")) || {
+  xp:0,level:1,
+  dictionaries:{
+	default:[
+	  {word:"ciao",translation:"привіт"},
+	  {word:"grazie",translation:"дякую"},
+	  {word:"casa",translation:"будинок"},
+	  {word:"acqua",translation:"вода"},
+	  {word:"amore",translation:"кохання"},
+	  {word:"mangiare",translation:"їсти"}
+	]
+  },
+  progress:{}
+}
+
+let currentDict="default"
+let words=data.dictionaries[currentDict]
+let current=0
+const card=document.getElementById("card")
+
+/* ---------- SAVE ---------- */
+function save(){localStorage.setItem("flashcards_v2",JSON.stringify(data))}
+
+/* ---------- LEVEL ---------- */
+function updateLevel(){data.level=Math.floor(data.xp/100)+1}
+
+/* ---------- STATS ---------- */
+function updateStats(){
+  document.getElementById("xp").innerText=data.xp
+  document.getElementById("level").innerText=data.level
+  let known=0,learning=0
+  words.forEach(w=>{
+	let p=data.progress[w.word]
+	if(!p) learning++
+	else if(p.interval>7) known++
+	else learning++
+  })
+  document.getElementById("known").innerText=known
+  document.getElementById("learning").innerText=learning
+  document.getElementById("progressFill").style.width=
+	words.length?Math.round((known/words.length)*100)+"%":"0%"
+}
+
+/* ---------- CARD ---------- */
+function showCard(){
+  if(!words.length) return
+  let w=words[current]
+  document.getElementById("front").innerText=w.word
+  document.getElementById("back").innerText=w.translation
+  card.classList.remove("flip")
+  updateStats()
+  if(document.getElementById("autoSpeak").checked){
+	setTimeout(()=>speak(),300)
+  }
+}
+
+function flipCard(){card.classList.toggle("flip")}
+card.onclick=flipCard
+
+/* ---------- NAV ---------- */
+function nextCard(){
+  card.classList.remove("flip")
+  current=(current+1)%words.length
+  showCard()
+}
+function prevCard(){
+  card.classList.remove("flip")
+  current=(current-1+words.length)%words.length
+  showCard()
+}
+
+/* ---------- SPEECH ---------- */
+let itVoice = null
+
+function loadVoices(){
+  let voices = window.speechSynthesis.getVoices()
+  let itVoices = voices.filter(v => v.lang.toLowerCase().startsWith('it'))
+  itVoice = itVoices.find(v => !v.localService)
+		   || itVoices.find(v => /alice|bianca|luca|federica/i.test(v.name))
+		   || itVoices[0]
+		   || null
+}
+
+window.speechSynthesis.onvoiceschanged = loadVoices
+loadVoices()
+setTimeout(loadVoices, 500)
+setTimeout(loadVoices, 1500)
+
+function speak(){
+  if(!words.length) return
+  let w = words[current]
+
+  if(w.audio){
+	new Audio(w.audio).play()
+	return
+  }
+
+  if(!itVoice) loadVoices()
+
+  window.speechSynthesis.cancel()
+  let u = new SpeechSynthesisUtterance(w.word)
+  u.lang = 'it-IT'
+  u.rate = 0.8
+  u.pitch = 0.9
+  u.volume = 1
+  if(itVoice) u.voice = itVoice
+  window.speechSynthesis.speak(u)
+}
+
+/* ---------- SPACED REP ---------- */
+function grade(score){
+  if(!words.length) return
+  let word=words[current].word
+  let p=data.progress[word]||{interval:1,repetition:0,ease:2.5}
+  if(score===0){p.interval=1;p.repetition=0}
+  else{
+	p.repetition++
+	p.interval=Math.round(p.interval*p.ease)
+	if(score===3) p.ease+=0.15
+	if(score===1) p.ease-=0.15
+	if(p.ease<1.3) p.ease=1.3
+  }
+  data.progress[word]=p
+  data.xp+=10
+  updateLevel()
+  save()
+  nextCard()
+}
+
+/* ---------- DICTIONARIES ---------- */
+function loadDictionaries(){
+  let sel=document.getElementById("dictionarySelect")
+  let prev=sel.value
+  sel.innerHTML=""
+  Object.keys(data.dictionaries).forEach(name=>{
+	let o=document.createElement("option")
+	o.value=name;o.innerText=name
+	if(name===prev) o.selected=true
+	sel.appendChild(o)
+  })
+}
+
+document.getElementById("dictionarySelect").onchange=function(){
+  currentDict=this.value
+  words=data.dictionaries[currentDict]
+  current=0
+  showCard()
+}
+
+/* ---------- MERGE ---------- */
+function mergeWords(oldW,newW){
+  let map=new Map()
+  oldW.forEach(w=>map.set(w.word,w))
+  newW.forEach(w=>map.set(w.word,w))
+  return Array.from(map.values())
+}
+
+/* ---------- JSON CREATOR ---------- */
+function parseInput(raw){
+  raw=raw.trim()
+  if(!raw) return null
+  if(raw.startsWith("[")||raw.startsWith("{")){
+	try{
+	  let p=JSON.parse(raw)
+	  if(Array.isArray(p)) return p
+	  return null
+	}catch{}
+  }
+  let lines=raw.split('\n').map(l=>l.trim()).filter(Boolean)
+  let arr=[]
+  for(let l of lines){
+	let sep=l.includes('=')? '=' : l.includes('-')? '-' : null
+	if(!sep) continue
+	let parts=l.split(sep)
+	if(parts.length<2) continue
+	arr.push({word:parts[0].trim(),translation:parts.slice(1).join(sep).trim()})
+  }
+  return arr.length?arr:null
+}
+
+function previewJson(){
+  let raw=document.getElementById("jsonInput").value
+  let parsed=parseInput(raw)
+  if(!parsed){toast("❌ Невірний формат",true);return}
+  toast(`✅ Розпізнано ${parsed.length} слів`)
+}
+
+function createFromJson(){
+  let raw=document.getElementById("jsonInput").value
+  let name=document.getElementById("newDictName").value.trim()||"dict_"+Date.now()
+  let parsed=parseInput(raw)
+  if(!parsed||!parsed.length){toast("❌ Невірний формат або порожній список",true);return}
+  data.dictionaries[name]=parsed
+  save()
+  loadDictionaries()
+  document.getElementById("dictionarySelect").value=name
+  currentDict=name;words=parsed;current=0
+  document.getElementById("jsonInput").value=""
+  document.getElementById("newDictName").value=""
+  showCard()
+  toast(`✅ Словник "${name}" створено (${parsed.length} слів)`)
+}
+
+/* ---------- FILE IMPORT ---------- */
+document.getElementById("upload").addEventListener("change",function(){
+  const file=this.files[0];if(!file) return
+  const reader=new FileReader()
+  reader.onload=function(e){
+	try{
+	  let newWords=JSON.parse(e.target.result)
+	  if(!Array.isArray(newWords)) throw new Error()
+	  let merge=document.getElementById("mergeMode").checked
+	  if(merge){
+		data.dictionaries[currentDict]=mergeWords(data.dictionaries[currentDict],newWords)
+		words=data.dictionaries[currentDict]
+		toast(`✅ Додано слова до "${currentDict}"`)
+	  }else{
+		let name=file.name.replace(/\.json$/,"").replace(/[^a-zA-ZА-Яа-яІіЇїЄє0-9 _-]/g,"").trim()||"dict_"+Date.now()
+		data.dictionaries[name]=newWords
+		currentDict=name;words=newWords;current=0
+		toast(`✅ Імпортовано "${name}" (${newWords.length} слів)`)
+	  }
+	  save();loadDictionaries()
+	  document.getElementById("dictionarySelect").value=currentDict
+	  showCard()
+	}catch{toast("❌ Невірний JSON файл",true)}
+  }
+  reader.readAsText(file)
+  this.value=""
+})
+
+/* ---------- TOAST ---------- */
+let toastTimer
+function toast(msg,err=false){
+  let el=document.getElementById("toast")
+  el.textContent=msg
+  el.style.background=err?"#c0392b":"var(--ink)"
+  el.classList.add("show")
+  clearTimeout(toastTimer)
+  toastTimer=setTimeout(()=>el.classList.remove("show"),2800)
+}
+
+/* ---------- KEYBOARD ---------- */
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT") return
+  if(e.key===" "||e.key==="Enter") flipCard()
+  if(e.key==="ArrowRight") nextCard()
+  if(e.key==="ArrowLeft") prevCard()
+  if(e.key==="1") grade(0)
+  if(e.key==="2") grade(1)
+  if(e.key==="3") grade(2)
+  if(e.key==="4") grade(3)
+})
+
+/* ---------- INIT ---------- */
+loadDictionaries()
+showCard()
+
+</script>
+</body>
+</html>
